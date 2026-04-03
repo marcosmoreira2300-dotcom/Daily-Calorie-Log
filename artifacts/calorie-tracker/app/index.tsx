@@ -3,7 +3,6 @@ import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
 import React, { useCallback, useRef, useState } from "react";
 import {
-  Animated,
   Dimensions,
   FlatList,
   Platform,
@@ -18,6 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AddFoodModal } from "@/components/AddFoodModal";
 import { EditEntryModal } from "@/components/EditEntryModal";
 import { FoodEntryRow } from "@/components/FoodEntryRow";
+import { GlassContainerView, GlassView } from "@/components/GlassView";
 import { NutritionBar } from "@/components/NutritionBar";
 import {
   FoodEntry,
@@ -42,7 +42,6 @@ export default function MainScreen() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [editEntry, setEditEntry] = useState<FoodEntry | null>(null);
   const flatListRef = useRef<FlatList>(null);
-  const headerPressAnim = useRef(new Animated.Value(1)).current;
 
   const currentDateKey = getDateKey(dayOffset);
   const dayData = getDayData(currentDateKey);
@@ -65,14 +64,6 @@ export default function MainScreen() {
     [dayOffset]
   );
 
-  const goToToday = () => {
-    if (dayOffset !== 0) {
-      flatListRef.current?.scrollToIndex({ index: TODAY_INDEX, animated: true });
-      setDayOffset(0);
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
-  };
-
   const goToPrev = () => {
     const nextOffset = dayOffset - 1;
     flatListRef.current?.scrollToIndex({
@@ -84,6 +75,7 @@ export default function MainScreen() {
   };
 
   const goToNext = () => {
+    if (dayOffset >= 1) return;
     const nextOffset = dayOffset + 1;
     flatListRef.current?.scrollToIndex({
       index: TODAY_INDEX + nextOffset,
@@ -99,7 +91,6 @@ export default function MainScreen() {
     const offset = index - TODAY_INDEX;
     const dateKey = getDateKey(offset);
     const data = getDayData(dateKey);
-    const pageTotals = getDayTotals(dateKey);
     const isToday = offset === 0;
 
     return (
@@ -108,7 +99,7 @@ export default function MainScreen() {
           style={{ flex: 1 }}
           contentContainerStyle={[
             s.pageContent,
-            { paddingBottom: bottomPad + 100 },
+            { paddingBottom: bottomPad + 120 },
           ]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
@@ -140,15 +131,37 @@ export default function MainScreen() {
 
   return (
     <View style={[s.container, { paddingTop: topPad }]}>
-      {/* Header */}
-      <View style={s.header}>
-        <Pressable onPress={goToToday} hitSlop={8}>
-          <View style={s.logoBox}>
+      {/* Header with glass effect */}
+      <GlassContainerView style={s.header}>
+        <Pressable
+          onPress={() => {
+            flatListRef.current?.scrollToIndex({
+              index: TODAY_INDEX,
+              animated: true,
+            });
+            setDayOffset(0);
+          }}
+          hitSlop={8}
+        >
+          <GlassView
+            style={s.logoBox}
+            effect="clear"
+            interactive
+            colorScheme="light"
+            borderRadius={10}
+          >
             <Text style={s.logoText}>🐧</Text>
-          </View>
+          </GlassView>
         </Pressable>
 
-        <Pressable onPress={goToToday} style={s.datePill}>
+        {/* Date navigation pill */}
+        <GlassView
+          style={s.datePill}
+          effect="regular"
+          colorScheme="light"
+          borderRadius={50}
+          blurIntensity={70}
+        >
           <Pressable onPress={goToPrev} hitSlop={12} style={s.navArrow}>
             <Feather name="chevron-left" size={16} color={colors.foreground} />
           </Pressable>
@@ -165,26 +178,36 @@ export default function MainScreen() {
               color={dayOffset >= 1 ? colors.border : colors.foreground}
             />
           </Pressable>
-        </Pressable>
+        </GlassView>
 
         <View style={s.headerRight}>
-          {dayOffset !== 0 && (
-            <Text style={s.calBadge}>{Math.round(totals.calories)}</Text>
-          )}
-          {dayOffset === 0 && (
+          <GlassView
+            style={s.calBadgePill}
+            effect="clear"
+            colorScheme="light"
+            borderRadius={20}
+            blurIntensity={50}
+          >
             <Text style={s.calBadgeFlame}>
               🔥 {Math.round(totals.calories)}
             </Text>
-          )}
+          </GlassView>
           <Pressable
             onPress={() => router.push("/settings")}
             hitSlop={12}
-            style={s.settingsBtn}
           >
-            <Feather name="settings" size={18} color={colors.foreground} />
+            <GlassView
+              style={s.settingsGlass}
+              effect="clear"
+              interactive
+              colorScheme="light"
+              borderRadius={10}
+            >
+              <Feather name="settings" size={18} color={colors.foreground} />
+            </GlassView>
           </Pressable>
         </View>
-      </View>
+      </GlassContainerView>
 
       {/* Notebook lines background with pager */}
       <View style={s.notebookWrapper}>
@@ -210,8 +233,8 @@ export default function MainScreen() {
         />
       </View>
 
-      {/* Bottom bar */}
-      <View style={[s.bottomBar, { paddingBottom: bottomPad + 8 }]}>
+      {/* Bottom bar with glass */}
+      <GlassContainerView style={[s.bottomBar, { paddingBottom: bottomPad + 12 }]}>
         <NutritionBar
           calories={totals.calories}
           protein={totals.protein}
@@ -223,13 +246,21 @@ export default function MainScreen() {
           goalFat={dayData.goals.fat}
         />
         <Pressable
-          style={s.addBtn}
           onPress={() => setShowAddModal(true)}
           hitSlop={4}
         >
-          <Feather name="plus" size={24} color={colors.primaryForeground} />
+          <GlassView
+            style={s.addBtn}
+            effect="regular"
+            interactive
+            colorScheme="light"
+            tintColor={colors.primary}
+            borderRadius={28}
+          >
+            <Feather name="plus" size={26} color="#fff" />
+          </GlassView>
         </Pressable>
-      </View>
+      </GlassContainerView>
 
       <AddFoodModal
         visible={showAddModal}
@@ -296,7 +327,7 @@ const styles = (
       justifyContent: "space-between",
       paddingHorizontal: 16,
       paddingVertical: 10,
-      backgroundColor: colors.background,
+      backgroundColor: `${colors.background}cc`,
       zIndex: 10,
     },
     logoBox: {
@@ -305,6 +336,7 @@ const styles = (
       borderRadius: 10,
       alignItems: "center",
       justifyContent: "center",
+      overflow: "hidden",
     },
     logoText: {
       fontSize: 22,
@@ -312,16 +344,11 @@ const styles = (
     datePill: {
       flexDirection: "row",
       alignItems: "center",
-      backgroundColor: colors.card,
       borderRadius: 50,
-      paddingVertical: 6,
+      paddingVertical: 7,
       paddingHorizontal: 10,
       gap: 6,
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.05,
-      shadowRadius: 4,
-      elevation: 1,
+      overflow: "hidden",
     },
     navArrow: {
       padding: 2,
@@ -337,25 +364,27 @@ const styles = (
     headerRight: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 8,
+      gap: 6,
     },
-    calBadge: {
-      fontSize: 14,
-      fontWeight: "700",
-      color: colors.mutedForeground,
-      fontFamily: "Inter_700Bold",
+    calBadgePill: {
+      borderRadius: 20,
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      overflow: "hidden",
     },
     calBadgeFlame: {
-      fontSize: 14,
+      fontSize: 13,
       fontWeight: "700",
       color: colors.calories,
       fontFamily: "Inter_700Bold",
     },
-    settingsBtn: {
+    settingsGlass: {
       width: 34,
       height: 34,
+      borderRadius: 10,
       alignItems: "center",
       justifyContent: "center",
+      overflow: "hidden",
     },
     notebookWrapper: {
       flex: 1,
@@ -385,23 +414,18 @@ const styles = (
       flexDirection: "row",
       alignItems: "center",
       paddingHorizontal: 16,
-      paddingTop: 12,
+      paddingTop: 14,
       gap: 12,
-      backgroundColor: colors.background,
+      backgroundColor: `${colors.background}cc`,
       borderTopWidth: 1,
-      borderTopColor: colors.border,
+      borderTopColor: `${colors.border}66`,
     },
     addBtn: {
-      width: 48,
-      height: 48,
-      borderRadius: 24,
-      backgroundColor: colors.primary,
+      width: 54,
+      height: 54,
+      borderRadius: 27,
       alignItems: "center",
       justifyContent: "center",
-      shadowColor: colors.primary,
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.35,
-      shadowRadius: 8,
-      elevation: 4,
+      overflow: "hidden",
     },
   });

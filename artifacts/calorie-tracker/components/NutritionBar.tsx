@@ -1,6 +1,7 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 
+import { GlassView } from "@/components/GlassView";
 import { useColors } from "@/hooks/useColors";
 
 interface Props {
@@ -28,7 +29,13 @@ export function NutritionBar({
   const s = styles(colors);
 
   return (
-    <View style={s.container}>
+    <GlassView
+      style={s.container}
+      borderRadius={50}
+      blurIntensity={80}
+      effect="regular"
+      colorScheme="light"
+    >
       <MacroItem
         label="Cals"
         value={calories}
@@ -42,7 +49,7 @@ export function NutritionBar({
       <MacroItem label="C" value={carbs} goal={goalCarbs} color={colors.carbs} />
       <Dot />
       <MacroItem label="F" value={fat} goal={goalFat} color={colors.fat} />
-    </View>
+    </GlassView>
   );
 }
 
@@ -102,17 +109,13 @@ function MacroItem({
 const styles = (colors: ReturnType<typeof useColors>) =>
   StyleSheet.create({
     container: {
+      flex: 1,
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: colors.card,
       borderRadius: 50,
       paddingVertical: 12,
       paddingHorizontal: 20,
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.06,
-      shadowRadius: 8,
-      elevation: 2,
+      overflow: "hidden",
     },
   });

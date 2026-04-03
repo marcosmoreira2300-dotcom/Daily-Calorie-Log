@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { GlassView } from "@/components/GlassView";
 import { useCalories } from "@/context/CalorieContext";
 import { useColors } from "@/hooks/useColors";
 
@@ -51,11 +52,19 @@ export default function SettingsScreen() {
       keyboardShouldPersistTaps="handled"
     >
       <View style={s.headerRow}>
-        <Pressable onPress={() => router.back()} hitSlop={12} style={s.backBtn}>
-          <Feather name="arrow-left" size={22} color={colors.foreground} />
+        <Pressable onPress={() => router.back()} hitSlop={12}>
+          <GlassView
+            style={s.backGlass}
+            effect="clear"
+            interactive
+            borderRadius={10}
+            colorScheme="light"
+          >
+            <Feather name="arrow-left" size={20} color={colors.foreground} />
+          </GlassView>
         </Pressable>
         <Text style={s.pageTitle}>Goals</Text>
-        <View style={{ width: 34 }} />
+        <View style={{ width: 36 }} />
       </View>
 
       <Text style={s.sectionTitle}>Daily Nutrition Goals</Text>
@@ -63,7 +72,13 @@ export default function SettingsScreen() {
         Set your daily targets. These apply to all new days.
       </Text>
 
-      <View style={s.card}>
+      <GlassView
+        style={s.card}
+        effect="regular"
+        colorScheme="light"
+        borderRadius={16}
+        blurIntensity={70}
+      >
         <GoalField
           label="Calories"
           unit="kcal"
@@ -99,7 +114,7 @@ export default function SettingsScreen() {
           color={colors.fat}
           colors={colors}
         />
-      </View>
+      </GlassView>
 
       <Pressable
         style={[s.saveBtn, saved && { backgroundColor: colors.fat }]}
@@ -115,12 +130,18 @@ export default function SettingsScreen() {
         )}
       </Pressable>
 
-      <View style={s.infoCard}>
+      <GlassView
+        style={s.infoCard}
+        effect="clear"
+        colorScheme="light"
+        borderRadius={12}
+        blurIntensity={50}
+      >
         <Feather name="info" size={15} color={colors.mutedForeground} style={{ marginTop: 2 }} />
         <Text style={s.infoText}>
           Long press any food entry to delete it. Tap an entry to edit it.
         </Text>
-      </View>
+      </GlassView>
     </ScrollView>
   );
 }
@@ -142,7 +163,7 @@ function GoalField({
 }) {
   return (
     <View style={{ flexDirection: "row", alignItems: "center", paddingVertical: 14 }}>
-      <View style={[{ width: 4, height: 36, borderRadius: 2, backgroundColor: color, marginRight: 14 }]} />
+      <View style={{ width: 4, height: 36, borderRadius: 2, backgroundColor: color, marginRight: 14 }} />
       <View style={{ flex: 1 }}>
         <Text style={{ fontSize: 12, color: colors.mutedForeground, fontFamily: "Inter_500Medium", marginBottom: 2 }}>
           {label}
@@ -180,11 +201,13 @@ const styles = (colors: ReturnType<typeof useColors>, insets: ReturnType<typeof 
       justifyContent: "space-between",
       marginBottom: 32,
     },
-    backBtn: {
-      width: 34,
-      height: 34,
+    backGlass: {
+      width: 36,
+      height: 36,
+      borderRadius: 10,
       alignItems: "center",
       justifyContent: "center",
+      overflow: "hidden",
     },
     pageTitle: {
       fontSize: 18,
@@ -207,15 +230,10 @@ const styles = (colors: ReturnType<typeof useColors>, insets: ReturnType<typeof 
       lineHeight: 20,
     },
     card: {
-      backgroundColor: colors.card,
       borderRadius: 16,
       paddingHorizontal: 18,
       marginBottom: 20,
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.06,
-      shadowRadius: 8,
-      elevation: 2,
+      overflow: "hidden",
     },
     divider: {
       height: 1,
@@ -238,12 +256,12 @@ const styles = (colors: ReturnType<typeof useColors>, insets: ReturnType<typeof 
       fontFamily: "Inter_700Bold",
     },
     infoCard: {
-      backgroundColor: colors.card,
       borderRadius: 12,
       padding: 16,
       flexDirection: "row",
       gap: 10,
       alignItems: "flex-start",
+      overflow: "hidden",
     },
     infoText: {
       flex: 1,

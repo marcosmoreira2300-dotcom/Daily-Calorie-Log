@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { GlassView } from "@/components/GlassView";
 import { useColors } from "@/hooks/useColors";
 
 interface Props {
@@ -92,7 +93,13 @@ export function AddFoodModal({ visible, onClose, onAdd }: Props) {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <Pressable style={s.overlay} onPress={handleClose} />
-        <View style={s.sheet}>
+        <GlassView
+          style={s.sheet}
+          borderRadius={24}
+          blurIntensity={90}
+          effect="regular"
+          colorScheme="light"
+        >
           <View style={s.handle} />
           <View style={s.header}>
             <Text style={s.title}>Add food</Text>
@@ -186,7 +193,7 @@ export function AddFoodModal({ visible, onClose, onAdd }: Props) {
               </Pressable>
             </Animated.View>
           </ScrollView>
-        </View>
+        </GlassView>
       </KeyboardAvoidingView>
     </Modal>
   );
@@ -199,12 +206,12 @@ const styles = (colors: ReturnType<typeof useColors>, insets: ReturnType<typeof 
       backgroundColor: "rgba(0,0,0,0.3)",
     },
     sheet: {
-      backgroundColor: colors.card,
       borderTopLeftRadius: 24,
       borderTopRightRadius: 24,
       paddingHorizontal: 20,
       paddingBottom: insets.bottom + 16,
       maxHeight: "80%",
+      overflow: "hidden",
     },
     handle: {
       width: 36,
@@ -256,7 +263,7 @@ const styles = (colors: ReturnType<typeof useColors>, insets: ReturnType<typeof 
       paddingVertical: 12,
       fontSize: 16,
       color: colors.foreground,
-      backgroundColor: colors.background,
+      backgroundColor: `${colors.background}99`,
       fontFamily: "Inter_400Regular",
     },
     macroRow: {
