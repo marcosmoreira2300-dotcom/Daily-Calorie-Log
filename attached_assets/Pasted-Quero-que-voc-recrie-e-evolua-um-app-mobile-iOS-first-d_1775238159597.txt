@@ -1,0 +1,390 @@
+Quero que você recrie e evolua um app mobile iOS-first de diário nutricional, inspirado em uma base já existente minha em React Native.
+
+Não quero um app genérico de dieta. Quero uma reconstrução fiel da arquitetura, da experiência e dos componentes principais que já existem no projeto, mas agora com mais funcionalidades práticas e maior nível de completude.
+
+CONTEXTO DO APP
+
+O app é um diário nutricional inteligente com foco em rapidez de registro, visual premium e experiência iPhone-like.
+
+A base atual já possui:
+- React Native com TypeScript
+- navegação por bottom tabs
+- três telas principais: Journal, History e Settings
+- visual dark mode com estética iOS
+- uso de Liquid Glass / glassmorphism
+- JournalScreen como tela principal
+- ActionBar contextual na parte inferior
+- cards de refeição
+- tipos estruturados para entradas e resultados parseados
+- store local em memória
+- placeholders para voz, câmera e refeições salvas
+
+Quero que você preserve essa direção e implemente um MVP funcional e bem organizado.
+
+OBJETIVO
+
+Construir um app mobile-first de registro alimentar em linguagem natural, com foco principal em:
+- registrar refeições por texto
+- mostrar resumo nutricional do dia
+- salvar histórico localmente
+- manter visual premium e arquitetura escalável
+- deixar câmera e voz preparadas para expansão futura
+
+IMPORTANTE SOBRE O AMBIENTE
+
+Se o ambiente do Replit não suportar bem React Native CLI com build iOS nativo, use a melhor alternativa viável para reproduzir a experiência:
+- preferência por Expo, se necessário
+- manter arquitetura compatível com React Native + TypeScript
+- se @callstack/liquid-glass não for viável no ambiente, implementar um fallback visual muito parecido usando glassmorphism, blur, transparência, bordas suaves e dark mode premium
+
+Mesmo se houver fallback visual, a estrutura do app deve continuar com cara de app iOS real.
+
+ESTRUTURA QUE DEVE EXISTIR
+
+Crie uma estrutura parecida com esta:
+
+src/
+  components/
+    journal/
+      ActionBar
+      MealEntryCard
+      DailySummary
+      DatePill
+    ui/
+      GlassCard
+      GlassPill
+      ScreenContainer
+      IconButton
+    settings/
+      SettingsSection
+      SettingsRow
+  screens/
+    JournalScreen
+    HistoryScreen
+    SettingsScreen
+  store/
+    journalStore
+    settingsStore
+    uiStore
+  services/
+    nutritionParser
+    mockFoodDatabase
+    dateUtils
+    storage
+  types/
+    index
+  theme/
+    index
+  navigation/
+    tabs
+
+TELAS PRINCIPAIS
+
+1. JournalScreen
+Essa é a tela principal e mais importante.
+
+Ela deve ter:
+- header com navegação de dias
+- label de data estilo pill, por exemplo Today, Yesterday ou data formatada
+- editor de texto para registrar refeição
+- botão para enviar a refeição
+- lista das refeições do dia
+- resumo nutricional do dia
+- ActionBar fixa na parte inferior, subindo junto com o teclado
+- suporte a estado de edição
+- placeholders visuais para voz, câmera e refeição salva
+
+Fluxo esperado:
+- usuário digita algo como “2 ovos, arroz, feijão e café”
+- clica para adicionar
+- a entrada aparece em um card
+- o parser converte em itens estruturados
+- o total do dia é atualizado
+
+2. HistoryScreen
+Hoje ela está muito simples. Quero deixá-la útil.
+
+Ela deve permitir:
+- navegar por dias anteriores
+- ver refeições agrupadas por data
+- ver totais do dia
+- mostrar histórico recente
+- manter o mesmo padrão visual premium
+
+3. SettingsScreen
+Deve deixar de ser apenas visual e passar a ser funcional.
+
+Campos desejados:
+- meta diária de calorias
+- meta diária de proteína
+- idioma
+- preferência de tema
+- toggles para futuras preferências do parser
+- botão para limpar dados locais
+- seção de dados e privacidade
+
+COMPONENTES PRINCIPAIS
+
+1. ActionBar
+Quero um componente inspirado no atual:
+- quando o usuário não estiver editando, mostrar uma pill com calorias e macros do dia
+- quando estiver editando, mostrar uma barra acessória com:
+  - botão de microfone
+  - botão de câmera
+  - botão de refeição salva
+  - botão para fechar teclado
+  - pill com resumo rápido
+- deve parecer um acessório nativo do iOS
+- deve usar glassmorphism premium
+
+2. MealEntryCard
+Cada refeição deve ser exibida em card com:
+- horário
+- texto original digitado
+- loading quando estiver processando
+- calorias da refeição
+- lista de itens parseados
+- imagem, se existir
+- botão opcional de remover entrada
+
+3. GlassCard e GlassPill
+Crie componentes reutilizáveis para encapsular o estilo visual.
+Quero consistência visual em todo o app.
+
+4. DailySummary
+Crie uma seção visual com:
+- calorias totais do dia
+- proteína
+- carboidratos
+- gordura
+- progresso em relação às metas
+- visual limpo e agradável
+
+MODELO DE DADOS
+
+Quero tipos claros e bem definidos.
+
+Crie tipos como:
+
+NutritionTotals
+- calories
+- protein_g
+- carbs_g
+- fat_g
+
+ParsedItem
+- name
+- quantityText
+- grams
+- calories
+- protein_g
+- carbs_g
+- fat_g
+- confidence
+
+ParsedResult
+- items
+- totals
+
+MealEntry
+- id
+- date
+- createdAt
+- rawText
+- imageUri opcional
+- parsedResult opcional
+- isProcessing
+
+NutritionGoals
+- dailyCalories
+- dailyProtein
+
+STORE E ESTADO
+
+Hoje a base que tenho usa store simples em memória. Quero melhorar isso.
+
+Implemente:
+- journalStore
+- settingsStore
+- uiStore
+
+journalStore deve conter:
+- selectedDate
+- entries
+- addTextEntry
+- addImageEntry
+- updateParsedResult
+- removeEntry
+- getEntriesByDate
+- getDailyTotals
+- hydrateFromStorage
+
+settingsStore deve conter:
+- daily goals
+- theme
+- parser preferences
+- persistência local
+
+uiStore deve conter:
+- estado de edição
+- loading states
+- sheets e modais
+- flags visuais da interface
+
+Você pode usar Zustand, ou uma solução simples equivalente, mas a persistência local precisa funcionar.
+
+PERSISTÊNCIA LOCAL
+
+Quero que os dados persistam de verdade.
+Hoje a base que tenho ainda está em memória.
+
+Implemente persistência local com AsyncStorage.
+Ao reabrir o app, o usuário não pode perder:
+- refeições salvas
+- data selecionada
+- metas
+- preferências
+
+Crie uma camada de storage separada, bem organizada.
+
+PARSER DE TEXTO
+
+Esse é o coração do MVP.
+
+Crie um parser local mockado, mas funcional, capaz de interpretar entradas simples em português, por exemplo:
+- 2 ovos
+- arroz e feijão
+- banana com café
+- pão com ovo
+- 150g frango e 100g arroz
+
+O parser deve:
+- identificar alimentos básicos
+- estimar quantidades
+- montar items estruturados
+- retornar totais calculados
+
+Crie uma base local mockada com alimentos comuns brasileiros, por exemplo:
+- arroz branco
+- feijão preto
+- ovo
+- banana
+- pão francês
+- café
+- leite
+- frango grelhado
+- carne bovina
+- batata frita
+
+Mesmo sendo mock, quero um fluxo convincente e utilizável.
+
+SERVIÇOS
+
+Crie serviços separados:
+- nutritionParser.ts
+- mockFoodDatabase.ts
+- storage.ts
+- dateUtils.ts
+
+O parser deve ser organizado para permitir substituição futura por:
+- LLM
+- visão computacional
+- leitura por imagem
+- voz
+
+VOZ E CÂMERA
+
+Ainda não preciso da implementação completa, mas quero a arquitetura pronta.
+
+1. Voz
+- botão funcional na UI
+- placeholder claro
+- estrutura para integração futura com reconhecimento de voz
+
+2. Câmera
+- botão funcional na UI
+- se possível, permitir selecionar ou capturar imagem
+- salvar imageUri na entrada
+- exibir preview no card
+- deixar preparado para um parser de imagem futuro
+
+Se não der para integrar câmera real no ambiente, crie um mock bem estruturado.
+
+NAVEGAÇÃO
+
+Quero bottom tabs com:
+- Journal
+- History
+- Settings
+
+A tab bar deve ter visual premium, arredondado, com efeito vidro, parecendo componente nativo do iOS.
+
+TEMA E DESIGN SYSTEM
+
+Crie um design system consistente:
+- dark mode por padrão
+- cores premium inspiradas em iOS
+- tipografia com aparência nativa
+- spacing consistente
+- cantos arredondados
+- transparência e blur
+- destaque visual para proteína, carboidratos e gordura
+
+Quero algo bonito de verdade, não só funcional.
+
+REGRAS DE UX
+
+- foco em registrar refeição rapidamente
+- fluxo principal deve exigir poucos toques
+- o teclado não pode quebrar o layout
+- a ActionBar deve subir junto com o teclado
+- a tela principal deve parecer pronta para uso real
+- evitar interface de dashboard genérica
+- priorizar sensação de produto premium
+
+O QUE DEVE ESTAR FUNCIONAL NO FINAL
+
+No final, quero conseguir:
+- abrir o app
+- navegar entre Journal, History e Settings
+- mudar o dia selecionado
+- digitar refeições em texto livre
+- processar essas refeições com parser local
+- ver cards das refeições
+- ver resumo nutricional diário
+- remover entradas
+- salvar tudo localmente
+- reabrir o app sem perder os dados
+- alterar metas em Settings
+- visualizar histórico recente
+- usar placeholders prontos para voz e câmera
+
+IMPORTANTE
+
+Não entregue apenas telas bonitas.
+Quero fluxo real, estado real, persistência real e arquitetura limpa.
+Quando alguma parte não puder ser finalizada por limitação do ambiente, implemente um mock estruturado, utilizável e claramente preparado para extensão futura.
+
+ORDEM DE IMPLEMENTAÇÃO
+
+Siga esta ordem:
+1. estrutura do projeto
+2. theme e componentes base
+3. navegação por tabs
+4. JournalScreen funcional
+5. parser local
+6. persistência local
+7. HistoryScreen
+8. SettingsScreen
+9. placeholders de voz e câmera
+10. refinamento visual final
+
+ENTREGA
+
+Quero o projeto organizado, com código limpo, TypeScript bem tipado e componentes reutilizáveis.
+Explique no final:
+- o que foi implementado
+- o que ficou mockado
+- como rodar
+- onde plugar parser por IA no futuro
+- onde plugar câmera e voz reais no futuro
