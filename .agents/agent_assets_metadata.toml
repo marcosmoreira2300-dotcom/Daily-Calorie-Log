@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "78EhKc9yZjnnYBYKYU2tT"
+uri = "file://artifacts/calorie-tracker/assets/images/icon.png"
+type = "image"
+title = "calorie tracker notebook icon"
